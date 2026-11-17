@@ -201,15 +201,23 @@ commit;
 ### GitHub（OAuth App）
 - GitHub → Settings → Developer settings → OAuth Apps で新規作成する。
 - Homepage URL: `https://book-log-blush.vercel.app`
-- Authorization callback URL: `https://<プロジェクトID>.supabase.co/auth/v1/callback`（Supabase の GitHub Provider 画面に表示される値）
+- Redirect URIs（旧称 Authorization callback URL）: `https://<プロジェクトID>.supabase.co/auth/v1/callback`（Supabase の GitHub Provider 画面に表示される値）を1つだけ登録する。
+  - GitHub から戻る先は Supabase だけのため、`localhost` や本番の URL は追加しない（アプリへの戻り先は Supabase の Redirect URLs で管理する）。
+- Allow wildcard matching: OFF（戻り先は1つに決まっているため、許可する範囲を広げない）。
+- Enable Device Flow: OFF（ブラウザを使えない機器向けのログイン方法で、今回は使わない）。
+- Expire user access tokens: ON のまま（既定値）。ログイン後に GitHub のトークンは使わないため影響しない想定。ログインに失敗する場合は、ここを最初に確認する。
 - ローカルと本番で同じ Supabase プロジェクトを使うため、OAuth App は1つでよい。
 - Client Secret は Supabase のダッシュボードにだけ入力する。リポジトリや `.env.local` には書かない。
 
 ### Supabase
 - Authentication → Providers
   - GitHub: ON にし、Client ID / Client Secret を入力する。
+  - GitHub の「Allow users without an email」: **OFF**（既定値）にする。
+    - このアプリはメールアドレスを使わないが、Supabase は GitHub の公開・非公開を問わず確認済みのメールを取得できるため、ほとんどのアカウントは OFF でもログインできる。許可する範囲を必要最小限にするため既定値のままにする。
+    - 確認済みのメールが無い GitHub アカウントはログインに失敗し、`/login?error=auth` になる（それで構わない）。
   - Email: OFF にする。
 - Authentication → Sign In / Providers の「Allow new users to sign up」は **ON のまま** にする（OFF だと初回の GitHub ログインができない）。
+  - GitHub Provider の設定パネルの中ではなく、Sign In / Providers 画面の上部（User Signups の欄）にある。
 - Authentication → URL Configuration
   - Site URL: `https://book-log-blush.vercel.app`
   - Redirect URLs（ワイルドカードは使わず、コールバックの URL だけを許可する）:
