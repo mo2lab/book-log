@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { GitHubIcon } from "@/components/github-icon";
+import { signInWithGitHub } from "./actions";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   // ログイン済みの人にログイン画面を見せる意味は無いため、一覧へ移す。
@@ -33,7 +34,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </p>
         </div>
 
-        {/* error の値そのものは出さない。URL に任意の文字を入れて画面に表示させられるのを防ぐため。 */}
+        {/* errorの値そのものは出さない。URLに任意の文字を入れて画面に表示させられるのを防ぐため。 */}
         {error !== undefined && (
           <p
             role="alert"
@@ -43,9 +44,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </p>
         )}
 
-        {/* action は Server Action（signInWithGitHub）作成後につなぐ。
-            今は押しても同じ /login が再読み込みされるだけ。 */}
-        <form>
+        {/* ボタンを押すと、Server Actionが動き、GitHubの認可画面へ移る。
+            onClickではなく、form の action にしているのは、クライアントコンポーネントにせずに済むため。 */}
+        <form action={signInWithGitHub}>
           <Button type="submit" size="lg" className="w-full font-semibold lg:h-10">
             <GitHubIcon />
             GitHubでログイン
